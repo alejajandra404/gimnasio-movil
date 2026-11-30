@@ -31,3 +31,23 @@ La distancia al gimnasio:
 Negando el permiso de ubicación:
 
 ![Sin permiso de ubicación](evidencias/practica-25/03-sin-permiso-ubicacion.png)
+
+Los permisos de ubicación en el `AndroidManifest.xml` que generó `npx expo prebuild`:
+
+![AndroidManifest con los permisos](evidencias/practica-25/04-androidmanifest-permisos.png)
+
+El APK release con `gradlew assembleRelease`:
+
+![BUILD SUCCESSFUL](evidencias/practica-25/05-build-successful.png)
+
+La app instalada en el emulador:
+
+![App instalada](evidencias/practica-25/06-app-instalada.png)
+
+### ¿Qué agregó expo prebuild al AndroidManifest.xml y de dónde lo sacó?
+
+Agregó los permisos de ubicación `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION`, que salen del plugin `expo-location` que viene en el `app.json`. También agregó el permiso `VIBRATE`, que sale del módulo `expo-haptics`, y `android:usesCleartextTraffic="true"`, que sale de `expo-build-properties` en el `app.json` y deja que la app use la API con `http://`. Además trae `INTERNET` y otros permisos que Expo pone siempre. 
+
+### ¿Qué hace la app si se niega el permiso de ubicación y por qué es importante?
+
+Si se niega, arriba sale "Sin permiso de ubicación" y ya no intenta leer el GPS, pero el catálogo sigue funcionando igual. Es importante porque cada persona decide si comparte su ubicación, y la distancia es solo un extra.
