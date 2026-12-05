@@ -51,3 +51,63 @@ Agregó los permisos de ubicación `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCAT
 ### ¿Qué hace la app si se niega el permiso de ubicación y por qué es importante?
 
 Si se niega, arriba sale "Sin permiso de ubicación" y ya no intenta leer el GPS, pero el catálogo sigue funcionando igual. Es importante porque cada persona decide si comparte su ubicación, y la distancia es solo un extra.
+
+---
+
+# Práctica 26 – Mi credencial del gimnasio: Ionic, Capacitor y el APK
+
+El proyecto está en la carpeta `credencial/`. Como no tengo celular Android, la parte del teléfono la probé en el emulador de Android Studio.
+
+## Ejercicio 1: la credencial
+
+El error cuando el nombre tiene menos de 3 letras:
+
+![Error del nombre](evidencias/practica-26/07-error-nombre.png)
+
+La credencial con la foto de la webcam, después de recargar la página:
+
+![Credencial en el navegador](evidencias/practica-26/08-credencial-navegador.png)
+
+### ¿Qué hace Ionic y qué hace Capacitor? ¿Por qué se necesitan los dos?
+
+Ionic son los componentes que hacen que la página se vea como una app de celular, como la barra de arriba (`ion-header`), los botones (`ion-button`) o los campos del formulario (`ion-input`, `ion-select`). Solo se encarga de cómo se ve. Capacitor es el que mete la página de Angular dentro de una app de Android para poder hacer el APK, y con sus plugins deja usar cosas del teléfono, como la cámara (`@capacitor/camera`) y guardar datos (`@capacitor/preferences`). Se necesitan los dos porque Ionic solo no se puede instalar ni usar la cámara del teléfono, y Capacitor solo metería la página pero se vería como una página web normal.
+
+### ¿Qué hace Preferences.set en el navegador y qué hace en Android?
+
+En el navegador guarda la credencial en el `localStorage`. Al recargar la página la credencial sigue ahí, y al darle Borrar credencial la clave desaparece.
+
+En Android la guarda en el almacenamiento propio de la app, en un archivo `CapacitorStorage.xml` adentro del teléfono, con el mismo texto JSON. Por eso, aunque cierre la app y la vuelva a abrir, la credencial sigue ahí.
+
+### ¿En qué se diferencia de la app de React Native (Práctica 25)?
+
+En la Práctica 25 no había HTML, cada `<View>` o `<Text>` se convertía en una pieza de pantalla de Android de verdad. Aquí la app es una página web de Angular normal, con HTML y CSS, que Capacitor mete dentro de un navegador escondido adentro de la app. 
+
+## Ejercicio 2: el APK
+
+La copia de la web en `android/app/src/main/assets/public`, con el `index.html`:
+
+![Carpeta assets/public](evidencias/practica-26/09-assets-public.png)
+
+El APK generado en Android Studio con Generate APKs:
+
+![Build successful](evidencias/practica-26/10-build-successful.png)
+
+La app instalada en el emulador:
+
+![App en el menú](evidencias/practica-26/11-app-menu.png)
+
+Al pulsar Tomar foto se abre la cámara de Android:
+
+![Cámara](evidencias/practica-26/12-camara.png)
+
+La credencial con la foto de la cámara:
+
+![Credencial en el teléfono](evidencias/practica-26/13-credencial-telefono.png)
+
+### ¿Qué hay en android/app/src/main/assets/public/ y de dónde salió?
+
+Ahí está la página de Angular ya compilada, el `index.html`, los archivos `.js`, el `.css`, el `avatar.svg` y el `favicon.ico`. Salió de la carpeta `dist/credencial/browser` que creó `ng build`, y `npx cap add android` la copió ahí. 
+
+### ¿Por qué hay que correr npx cap sync después de cambiar el código?
+
+Porque el APK no usa los archivos de `src/`, sino la copia que está en `assets/public`. Si cambio el código, primero `ng build` crea la versión nueva en `dist`, pero la copia de Android sigue siendo la vieja hasta `npx cap sync`, que la vuelve a copiar (y actualiza los plugins).
